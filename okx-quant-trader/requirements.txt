@@ -1,0 +1,31 @@
+# OKX量化交易系统依赖
+
+# 核心库
+requests==2.31.0
+websocket-client==1.6.4
+python-dotenv==1.0.0
+
+# 数据处理
+pandas==2.1.3
+numpy==1.26.2
+ta-lib==0.4.28  # 技术指标库,可选
+
+# 数据库
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+
+# 日志和配置
+pyyaml==6.0.1
+python-json-logger==2.0.7
+
+# 监控告警
+requests==2.31.0  # Telegram Bot
+
+# 可选: Web控制台
+streamlit==1.28.2
+plotly==5.18.0
+
+# 开发工具
+pytest==7.4.3
+black==23.11.0
+flake8==6.1.0

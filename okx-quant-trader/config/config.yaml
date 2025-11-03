@@ -1,0 +1,31 @@
+# 全局配置
+app:
+  name: "OKX量化交易系统"
+  version: "1.0.0"
+  log_level: "INFO"
+
+# 风险控制参数
+risk:
+  max_position_size: 10000        # 单笔最大订单金额(USDT)
+  max_daily_loss: 0.05            # 最大日损失比例(5%)
+  max_drawdown: 0.10              # 最大回撤(10%)
+  position_concentration: 0.30     # 单币种最大占比(30%)
+  
+# 交易参数
+trading:
+  order_timeout: 30               # 订单超时(秒)
+  retry_times: 3                  # 重试次数
+  check_interval: 5               # 检查间隔(秒)
+
+# 日志配置
+logging:
+  file: "logs/trading.log"
+  max_bytes: 10485760            # 10MB
+  backup_count: 5
+  
+# 监控告警
+alerts:
+  enabled: true
+  telegram_enabled: false
+  telegram_token: ""
+  telegram_chat_id: ""

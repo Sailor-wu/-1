@@ -17,6 +17,8 @@ from core.okx_client import OKXClient
 from core.okx_websocket import OKXWebSocket
 from core.risk_manager import RiskManager
 from strategies.grid_strategy import GridStrategy
+from strategies.trend_strategy import TrendFollowingStrategy
+from strategies.market_making import MarketMakingStrategy
 
 
 class QuantTradingSystem:
@@ -173,6 +175,36 @@ class QuantTradingSystem:
                     # 订阅行情
                     inst_id = strategy_config['inst_id']
                     self.ws_client.subscribe_ticker(inst_id, strategy.on_ticker)
+                
+                elif strategy_type == 'trend':
+                    # 创建趋势策略
+                    strategy = TrendFollowingStrategy(
+                        name=strategy_config['name'],
+                        okx_client=self.okx_client,
+                        config=strategy_config
+                    )
+                    
+                    self.strategies.append(strategy)
+                    self.logger.info(f"策略已加载: {strategy_config['name']} (趋势跟踪)")
+                    
+                    # 订阅行情
+                    inst_id = strategy_config['inst_id']
+                    self.ws_client.subscribe_ticker(inst_id, strategy.on_ticker)
+                
+                elif strategy_type == 'market_making':
+                    # 创建做市策略
+                    strategy = MarketMakingStrategy(
+                        name=strategy_config['name'],
+                        okx_client=self.okx_client,
+                        config=strategy_config
+                    )
+                    
+                    self.strategies.append(strategy)
+                    self.logger.info(f"策略已加载: {strategy_config['name']} (做市)")
+                    
+                    # 订阅深度
+                    inst_id = strategy_config['inst_id']
+                    self.ws_client.subscribe_order_book(inst_id, 'books5', strategy.on_order_book)
                 
                 else:
                     self.logger.warning(f"未知策略类型: {strategy_type}")

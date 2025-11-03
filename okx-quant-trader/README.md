@@ -11,6 +11,8 @@
 - ✅ 7x24运行: 全自动交易,无需人工干预
 - ✅ 完整的风险管理模块
 - ✅ 详细的交易日志记录
+- ✅ **技术指标集成**: EMA、RSI、MACD、布林带等
+- ✅ **智能下单**: 趋势策略自动基于技术指标下单
 
 ## 快速开始
 
@@ -78,9 +80,12 @@ okx-quant-trader/
 │   │   └── risk_manager.py        # 风险管理器
 │   ├── strategies/                 # 交易策略
 │   │   ├── base_strategy.py       # 策略基类
-│   │   └── grid_strategy.py       # 网格策略
+│   │   ├── grid_strategy.py       # 网格策略
+│   │   ├── trend_strategy.py      # 趋势跟踪策略(EMA+RSI)
+│   │   └── market_making.py       # 做市策略
 │   ├── utils/                      # 工具函数
-│   │   └── helpers.py             # 辅助函数
+│   │   ├── helpers.py             # 辅助函数
+│   │   └── indicators.py          # 技术指标(EMA/RSI/MACD/布林带)
 │   └── main.py                     # 主程序入口
 ├── logs/                           # 日志文件(自动生成)
 ├── requirements.txt                # Python依赖
@@ -118,7 +123,54 @@ okx-quant-trader/
 - `price_upper/lower`: 价格区间,根据历史波动设置
 - `total_investment`: 总投资金额
 
-### 4. 风险管理器 (`risk_manager.py`)
+### 4. 趋势跟踪策略 (`trend_strategy.py`) ⭐新增
+基于技术指标的趋势追踪策略,**自动集成下单逻辑**:
+- **EMA交叉**: 快线(12)上穿慢线(26)产生买入信号
+- **RSI过滤**: 防止在超买区域追高 (RSI > 70)
+- **成交量确认**: 成交量放大1.2倍确认趋势
+- **自动下单**: 信号触发后自动执行市价单
+- **止损止盈**: 自动触发止损(2%)和止盈(5%)
+
+**技术指标:**
+- EMA(12, 26) - 趋势判断
+- RSI(14) - 超买超卖
+- 成交量比较 - 趋势确认
+
+**适用场景:** 单边趋势行情  
+**参数说明:**
+- `timeframe`: K线周期 (1H/4H/1D)
+- `position_size`: 仓位比例 (如0.3 = 30%资金)
+- `stop_loss_pct/take_profit_pct`: 止损止盈比例
+
+### 5. 做市策略 (`market_making.py`) ⭐新增
+在买一卖一附近挂单赚取价差:
+- 在中间价上下挂买卖单
+- 动态调整挂单价格
+- 控制最大持仓
+- 每5秒更新一次
+
+**适用场景:** 流动性好、价差稳定的市场  
+**参数说明:**
+- `spread_ratio`: 价差比例 (如0.002 = 0.2%)
+- `order_amount`: 单笔订单金额
+- `max_position`: 最大持仓限制
+
+### 6. 技术指标模块 (`indicators.py`) ⭐新增
+提供完整的技术分析指标:
+- **EMA** - 指数移动平均线
+- **RSI** - 相对强弱指标
+- **MACD** - 平滑异同移动平均线
+- **布林带** - Bollinger Bands
+- **ATR** - 平均真实波幅
+- **随机指标** - Stochastic
+- **OBV** - 能量潮
+
+**信号检测:**
+- `detect_ema_cross()` - 金叉/死叉检测
+- `detect_macd_cross()` - MACD交叉
+- `get_rsi_signal()` - 超买超卖判断
+
+### 7. 风险管理器 (`risk_manager.py`)
 全方位风险控制:
 - **仓位限制:** 单品种最大持仓金额
 - **日损失监控:** 超过最大日损失率停止交易
